@@ -9,26 +9,23 @@ interface TimeRangeSelectorProps {
 }
 
 export const formatHourLabel = (hour: number): string => {
-  if (hour === 0) return '00:00 (자정)';
-  if (hour === 12) return '12:00 (정오)';
-  if (hour === 24) return '24:00 (자정)';
+  if (hour === 0) return '00:00 자정';
+  if (hour === 12) return '12:00 정오';
+  if (hour === 24) return '24:00 자정';
   const period = hour < 12 ? '오전' : '오후';
   const displayHour = hour > 12 ? hour - 12 : hour;
   const padHour = hour.toString().padStart(2, '0');
-  return `${padHour}:00 (${period} ${displayHour}시)`;
+  return `${padHour}:00 ${period} ${displayHour}시`;
 };
 
 export const formatRangeString = (start: number, end: number): string => {
-  const padS = start.toString().padStart(2, '0');
-  const padE = end.toString().padStart(2, '0');
-  
   const startPeriod = start < 12 ? '오전' : '오후';
   const startDisplay = start === 0 ? '12시' : start > 12 ? `${start - 12}시` : `${start}시`;
 
-  const endPeriod = end < 12 ? '오전' : (end === 24 ? '야간' : '오후');
-  const endDisplay = end === 24 ? '24시' : (end > 12 ? `${end - 12}시` : `${end}시`);
+  const endPeriod = end < 12 ? '오전' : end === 24 ? '야간' : '오후';
+  const endDisplay = end === 24 ? '24시' : end > 12 ? `${end - 12}시` : `${end}시`;
 
-  return `${startPeriod} ${startDisplay} (${padS}:00) ~ ${endPeriod} ${endDisplay} (${padE}:00)`;
+  return `${startPeriod} ${startDisplay} ~ ${endPeriod} ${endDisplay}`;
 };
 
 export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
@@ -99,7 +96,7 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
               className="w-12 text-center text-base font-black text-slate-800 bg-transparent focus:outline-none"
             />
             <span className="text-xs font-extrabold text-[#E84858]">
-              시 ({formatHourLabel(startHour).split('(')[1] || ''}
+              시 · {formatHourLabel(startHour)}
             </span>
           </div>
 

@@ -258,7 +258,18 @@ export default function App() {
                   gyms={gyms}
                   activeGymId={activeChatGymId}
                   onUpdateSchedules={handleUpdateSchedules}
-                  onShareToChat={(text) => handleSendMessage(activeChatGymId, text)}
+                  onShareToChat={(text) => {
+                    const gymId =
+                      activeChatGymId || userProfile.selectedGymId || '';
+                    if (!gymId) {
+                      triggerToast('먼저 헬스장 대기열에 참여해 주세요.');
+                      return;
+                    }
+                    handleSendMessage(gymId, text);
+                    setActiveChatGymId(gymId);
+                    setActiveTab('chat');
+                    triggerToast('단톡방에 운동 시간표를 보냈습니다!');
+                  }}
                 />
               ) : activeTab === 'chat' ? (
                 <GroupChatView
@@ -275,6 +286,18 @@ export default function App() {
                   onUpdateProfile={handleUpdateProfile}
                   onResetOnboarding={handleResetOnboarding}
                   onShareInvite={handleShareInvite}
+                  onShareToChat={(text) => {
+                    const gymId =
+                      activeChatGymId || userProfile.selectedGymId || '';
+                    if (!gymId) {
+                      triggerToast('먼저 헬스장 대기열에 참여해 주세요.');
+                      return;
+                    }
+                    handleSendMessage(gymId, text);
+                    setActiveChatGymId(gymId);
+                    setActiveTab('chat');
+                    triggerToast('단톡방에 운동 시간표를 보냈습니다!');
+                  }}
                 />
               ) : null}
             </div>

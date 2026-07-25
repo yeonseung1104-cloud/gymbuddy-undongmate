@@ -1,20 +1,39 @@
-import React, { useState } from 'react';
-import { UserProfile } from '../types';
+import React, { useMemo, useState } from 'react';
+import { UserProfile, WorkoutSchedule } from '../types';
 import { TimeRangeSelector, formatRangeString } from './TimeRangeSelector';
-import { User, ShieldCheck, Save, CheckCircle2, RotateCcw, Dumbbell, Clock, Share2, Link2 } from 'lucide-react';
+import {
+  User,
+  ShieldCheck,
+  Save,
+  CheckCircle2,
+  RotateCcw,
+  Dumbbell,
+  Clock,
+  Share2,
+  Link2,
+  Send,
+} from 'lucide-react';
+import {
+  buildScheduleCard,
+  encodeScheduleCard,
+  stripTimeParens,
+} from '../lib/scheduleShare';
+import { ScheduleShareTable } from './ScheduleShareTable';
 
 interface ProfileViewProps {
   user: UserProfile;
   onUpdateProfile: (updated: UserProfile) => void;
   onResetOnboarding: () => void;
   onShareInvite?: () => void;
+  onShareToChat?: (text: string) => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   user,
   onUpdateProfile,
   onResetOnboarding,
-  onShareInvite
+  onShareInvite,
+  onShareToChat,
 }) => {
   const GRADE_OPTIONS = ['중1', '중2', '중3', '고1', '고2', '고3'] as const;
   const [name, setName] = useState(user.name);
@@ -34,6 +53,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   const [workoutGoal, setWorkoutGoal] = useState(user.workoutGoal || '3대 운동 & 오운완 습관');
   const [isSaved, setIsSaved] = useState(false);
+  const [sentScheduleId, setSentScheduleId] = useState<string | null>(null);
+
+  const todayStr = new Date().toISOString().split('T')[0];
+  const schedules: WorkoutSchedule[] = useMemo(() => {
+    if (user.schedules && user.schedules.length > 0) return user.schedules;
+    return [
+      {
+        id: 'profile_default',
+        date: todayStr,
+        timeSlots: [stripTimeParens(user.timeSlot || formatRangeString(18, 20))],
+        gymName: user.selectedGymName || '등록 헬스장',
+        memo: '스쿼트 & 데드리프트 파트너 모집',
+        isShared: false,
+      },
+    ];
+  }, [user.schedules, user.timeSlot, user.selectedGymName, todayStr]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,6 +88,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setTimeout(() => {
       setIsSaved(false);
     }, 2500);
+  };
+
+  const handleSendSchedule = (sched: WorkoutSchedule) => {
+    if (!onShareToChat) return;
+    onShareToChat(encodeScheduleCard(buildScheduleCard(user, sched)));
+    setSentScheduleId(sched.id);
+    setTimeout(() => setSentScheduleId(null), 2500);
   };
 
   return (
@@ -109,7 +151,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             {user.isVerified ? (
               <p className="text-xs text-emerald-600 font-extrabold flex items-center gap-1 mt-1">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> 이용권 인증 완료 학우
+                <ShieldCheck className="w-4 h-4 text-emerald-600" /> 이용권 인증 완료 친구
               </p>
             ) : (
               <p className="text-xs text-amber-600 font-bold flex items-center gap-1 mt-1">
@@ -132,7 +174,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <span className="flex items-center gap-1.5 text-[#E84858]">
               <Clock className="w-4 h-4" /> 내 운동 타임:
             </span>
-            <span>{user.timeSlot || '18:00 ~ 20:00'}</span>
+            <span>{stripTimeParens(user.timeSlot || '오후 6시 ~ 오후 8시')}</span>
           </div>
         </div>
 
@@ -252,6 +294,46 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           )}
         </form>
+      </div>
+
+      {/* 운동 가능 시간 → 단톡 표 공유 */}
+      <div className="bg-white rounded-3xl p-4 border border-[#FFD2D7] shadow-2xs space-y-3">
+        <div className="flex items-center gap-2">
+          <Send className="w-4 h-4 text-[#FF6C7C]" />
+          <h3 className="text-sm font-black text-slate-800">운동 가능 시간 단톡 공유</h3>
+        </div>
+        <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+          아래 표를 단톡방에 보내면 메이트·날짜·시간이 한눈에 보입니다.
+        </p>
+
+        <div className="space-y-3">
+          {schedules.map((sched) => {
+            const card = buildScheduleCard(user, sched);
+            return (
+              <div key={sched.id} className="space-y-2">
+                <ScheduleShareTable card={card} />
+                <button
+                  type="button"
+                  onClick={() => handleSendSchedule(sched)}
+                  disabled={!onShareToChat}
+                  className="w-full py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 disabled:opacity-40 text-white font-black text-xs rounded-2xl shadow-2xs active:scale-95 transition flex items-center justify-center gap-1.5"
+                >
+                  {sentScheduleId === sched.id ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>단톡방 전송 완료!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>단톡방에 표로 보내기</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

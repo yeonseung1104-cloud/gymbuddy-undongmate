@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <div>
           <h1 className="font-black text-sm text-slate-800 tracking-tight flex items-center gap-1">
-            ZIM구
+            GYM구
             <span className="text-[9px] font-extrabold text-[#E84858] bg-[#FFEFEF] px-1.5 py-0.2 rounded-full border border-[#FFD2D7]">
               운동메이트
             </span>

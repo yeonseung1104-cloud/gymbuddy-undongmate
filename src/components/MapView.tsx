@@ -11,6 +11,7 @@ import {
 } from '../lib/geo';
 import { REGION_COORDINATES } from '../data/mockData';
 import type { GpsState } from '../lib/useUserGps';
+import { stripTimeParens } from '../lib/scheduleShare';
 import {
   Users,
   Compass,
@@ -21,9 +22,6 @@ import {
   Sparkles,
   ShieldCheck,
   Clock,
-  Maximize2,
-  Navigation,
-  AlertCircle,
 } from 'lucide-react';
 
 interface MapViewProps {
@@ -97,11 +95,38 @@ export const MapView: React.FC<MapViewProps> = ({
   const userRegisteredGym =
     visibleGyms.find((g) => g.id === user.selectedGymId) || visibleGyms[0] || null;
   const [selectedGym, setSelectedGym] = useState<Gym | null>(userRegisteredGym);
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const [sheetDragging, setSheetDragging] = useState(false);
+  const sheetDragStartY = useRef(0);
+  const sheetDragStartOffset = useRef(0);
 
-  const handleFitRadius = () => {
-    const map = mapInstanceRef.current;
-    if (!map) return;
-    flyToAnchor(map, radiusCircleRef.current, anchor, usingGps ? 12 : 11);
+  const closeGymSheet = () => {
+    setSelectedGym(null);
+    setSheetDragY(0);
+    setSheetDragging(false);
+  };
+
+  const onSheetPointerDown = (e: React.PointerEvent) => {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    sheetDragStartY.current = e.clientY;
+    sheetDragStartOffset.current = sheetDragY;
+    setSheetDragging(true);
+  };
+
+  const onSheetPointerMove = (e: React.PointerEvent) => {
+    if (!sheetDragging) return;
+    const delta = e.clientY - sheetDragStartY.current;
+    setSheetDragY(Math.max(0, sheetDragStartOffset.current + delta));
+  };
+
+  const onSheetPointerUp = () => {
+    if (!sheetDragging) return;
+    setSheetDragging(false);
+    if (sheetDragY > 110) {
+      closeGymSheet();
+      return;
+    }
+    setSheetDragY(0);
   };
 
   const handleFlyToMe = () => {
@@ -348,41 +373,6 @@ export const MapView: React.FC<MapViewProps> = ({
     else setSelectedGym(null);
   }, [visibleGyms]);
 
-  const statusBanner = (() => {
-    if (gps.status === 'requesting' || gps.status === 'idle') {
-      return { tone: 'amber' as const, text: '위치를 확인하는 중… 브라우저에서 위치 허용을 눌러주세요.' };
-    }
-    if (gps.source === 'gps' && gps.coords && !usingGps) {
-      return {
-        tone: 'amber' as const,
-        text: `GPS가 ${user.region || 'KAIST'}에서 멀어 ${user.region || 'KAIST'} 지도로 표시 · ${visibleGyms.length}곳`,
-      };
-    }
-    if (usingGps && gps.coords) {
-      return {
-        tone: 'emerald' as const,
-        text: `GPS ${gps.coords.lat.toFixed(5)}, ${gps.coords.lng.toFixed(5)} · ${user.region || 'KAIST'} 근처 · 반경 ${SERVICE_RADIUS_KM}km · ${visibleGyms.length}곳`,
-      };
-    }
-    if (user.region) {
-      return {
-        tone: 'amber' as const,
-        text: `${user.region} 기준 · 반경 ${SERVICE_RADIUS_KM}km · ${visibleGyms.length}곳`,
-      };
-    }
-    return {
-      tone: 'slate' as const,
-      text: gps.errorMessage || `KAIST 기본 지도 · 반경 ${SERVICE_RADIUS_KM}km`,
-    };
-  })();
-
-  const toneClass =
-    statusBanner.tone === 'emerald'
-      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-      : statusBanner.tone === 'amber'
-        ? 'bg-amber-50 border-amber-200 text-amber-800'
-        : 'bg-slate-50 border-slate-200 text-slate-700';
-
   return (
     <div className="flex-1 flex flex-col min-h-0 h-full bg-[#FFF9FA] relative overflow-hidden">
       {/* absolute inset-0: 모바일에서 flex h-full=0 되어 지도 안 보이는 문제 방지 */}
@@ -392,45 +382,6 @@ export const MapView: React.FC<MapViewProps> = ({
           className="absolute inset-0 z-0 bg-slate-200"
           style={{ width: '100%', height: '100%' }}
         />
-
-        <div className="absolute top-3 left-3 right-3 z-10 flex flex-col gap-2 pointer-events-none">
-          <div className="bg-white/95 backdrop-blur-md px-3 py-2 rounded-2xl border border-pink-200 shadow-md flex items-center justify-between pointer-events-auto mt-10">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span
-                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                  usingGps ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'
-                }`}
-              />
-              <span className="text-xs font-black text-slate-800 truncate">
-                {usingGps
-                  ? `내 위치 ±${SERVICE_RADIUS_KM}km`
-                  : `${user.region || 'KAIST'} ±${SERVICE_RADIUS_KM}km`}
-              </span>
-              <span className="text-[10px] text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full font-bold shrink-0">
-                {visibleGyms.length}곳
-              </span>
-            </div>
-
-            <button
-              onClick={handleFitRadius}
-              className="text-[10px] font-extrabold text-slate-700 bg-slate-100 hover:bg-pink-50 hover:text-pink-600 px-2.5 py-1 rounded-xl flex items-center gap-1 transition shrink-0"
-            >
-              <Maximize2 className="w-3 h-3 text-pink-500" />
-              반경
-            </button>
-          </div>
-
-          <div
-            className={`pointer-events-auto px-3 py-2 rounded-2xl border shadow-sm text-[11px] font-bold flex items-start gap-2 ${toneClass}`}
-          >
-            {gps.coords ? (
-              <Navigation className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-            ) : (
-              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-            )}
-            <span className="flex-1 leading-snug">{statusBanner.text}</span>
-          </div>
-        </div>
 
         {/* 크게 보이는 내 위치 버튼 */}
         <button
@@ -454,7 +405,25 @@ export const MapView: React.FC<MapViewProps> = ({
       </div>
 
       {selectedGym && (
-        <div className="bg-white rounded-t-[32px] border-t border-slate-200 shadow-2xl p-4 space-y-3 z-30 shrink-0 max-h-[50vh] overflow-y-auto animate-in slide-in-from-bottom-6 duration-300">
+        <div
+          className="bg-white rounded-t-[32px] border-t border-slate-200 shadow-2xl p-4 space-y-3 z-30 shrink-0 max-h-[50vh] overflow-y-auto touch-none"
+          style={{
+            transform: `translateY(${sheetDragY}px)`,
+            transition: sheetDragging ? 'none' : 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+            opacity: Math.max(0.35, 1 - sheetDragY / 280),
+          }}
+        >
+          <div
+            className="flex flex-col items-center -mt-1 mb-1 cursor-grab active:cursor-grabbing select-none"
+            onPointerDown={onSheetPointerDown}
+            onPointerMove={onSheetPointerMove}
+            onPointerUp={onSheetPointerUp}
+            onPointerCancel={onSheetPointerUp}
+          >
+            <div className="w-10 h-1.5 rounded-full bg-slate-300 mb-2" />
+            <p className="text-[10px] font-bold text-slate-400 pb-1">아래로 쓸어 닫기</p>
+          </div>
+
           <div className="flex items-start justify-between pb-2 border-b border-pink-100">
             <div>
               <div className="flex items-center gap-2">
@@ -473,7 +442,7 @@ export const MapView: React.FC<MapViewProps> = ({
               </p>
             </div>
             <button
-              onClick={() => setSelectedGym(null)}
+              onClick={closeGymSheet}
               className="p-1.5 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600"
             >
               <X className="w-4 h-4" />
@@ -532,7 +501,7 @@ export const MapView: React.FC<MapViewProps> = ({
                 <span>매칭 가능한 동문 메이트</span>
               </h4>
               <span className="text-[10px] text-pink-600 font-bold flex items-center gap-1">
-                <Clock className="w-3 h-3" /> {user.timeSlot} 매칭 우선
+                <Clock className="w-3 h-3" /> {stripTimeParens(user.timeSlot)} 매칭 우선
               </span>
             </div>
 
@@ -568,7 +537,7 @@ export const MapView: React.FC<MapViewProps> = ({
                             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                           </div>
                           <div className="text-[10px] text-slate-500 font-semibold flex items-center gap-2 mt-0.5">
-                            <span>⏰ {waitingUser.timeSlot}</span>
+                            <span>⏰ {stripTimeParens(waitingUser.timeSlot)}</span>
                             <span>🎯 {waitingUser.workoutGoal}</span>
                           </div>
                         </div>
@@ -603,7 +572,7 @@ export const MapView: React.FC<MapViewProps> = ({
               className="w-full py-3.5 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-xs rounded-2xl shadow-md shadow-pink-500/25 transition active:scale-95 flex items-center justify-center gap-1.5"
             >
               <UserPlus className="w-4 h-4" />
-              <span>대기열 참여하기 ({user.timeSlot})</span>
+              <span>대기열 참여하기</span>
             </button>
           )}
         </div>

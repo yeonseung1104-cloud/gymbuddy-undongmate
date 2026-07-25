@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Gym, ChatMessage, UserProfile } from '../types';
 import { ArrowLeft, Send, Users, Sparkles, AlertCircle } from 'lucide-react';
 import { moderateTextInput } from '../utils/moderation';
+import { parseScheduleCard } from '../lib/scheduleShare';
+import { ScheduleShareTable } from './ScheduleShareTable';
 
 interface GroupChatViewProps {
   gyms: Gym[];
@@ -164,13 +166,19 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
                 )}
 
                 <div
-                  className={`p-3 rounded-2xl text-xs font-medium max-w-[78%] leading-relaxed shadow-2xs ${
+                  className={`p-3 rounded-2xl text-xs font-medium max-w-[85%] leading-relaxed shadow-2xs ${
                     isMe
                       ? 'bg-[#FF6C7C] text-white rounded-br-none font-semibold'
                       : 'bg-white text-slate-800 border border-[#FFD2D7] rounded-bl-none'
                   }`}
                 >
-                  {msg.text}
+                  {(() => {
+                    const card = parseScheduleCard(msg.text);
+                    if (card) {
+                      return <ScheduleShareTable card={card} variant={isMe ? 'dark' : 'light'} />;
+                    }
+                    return msg.text;
+                  })()}
                 </div>
 
                 <span className="text-[9px] text-slate-400 mt-0.5 px-1">

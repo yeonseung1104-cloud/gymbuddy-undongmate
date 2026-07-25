@@ -3,6 +3,7 @@ import { UserProfile, WorkoutSchedule, Gym } from '../types';
 import { TimeRangeSelector, formatRangeString } from './TimeRangeSelector';
 import { Calendar as CalendarIcon, Clock, Plus, Share2, Copy, Check, Trash2, Send, Dumbbell, Sparkles, ChevronLeft, ChevronRight, Users, AlertCircle } from 'lucide-react';
 import { moderateTextInput } from '../utils/moderation';
+import { buildScheduleCard, encodeScheduleCard, stripTimeParens } from '../lib/scheduleShare';
 
 interface CalendarViewProps {
   user: UserProfile;
@@ -126,24 +127,33 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     onUpdateSchedules(updated);
   };
 
-  // Share text builder
-  const getShareText = (sched: WorkoutSchedule) => {
-    return `[GymBuddy 운동 가능 시간 공유 🏋️]\n👤 메이트: ${user.name} (${user.age}세 ${user.grade})\n📅 날짜: ${sched.date}\n⏰ 가능 시간: ${sched.timeSlots.join(', ')}\n📍 헬스장: ${sched.gymName}\n💬 메모: ${sched.memo || '같이 오운완해요!'}`;
+  // Share payload builder (단톡에서 표로 렌더)
+  const getSharePayload = (sched: WorkoutSchedule) =>
+    encodeScheduleCard(buildScheduleCard(user, sched));
+
+  const getShareTextFallback = (sched: WorkoutSchedule) => {
+    const card = buildScheduleCard(user, sched);
+    return [
+      `[${card.title} 🏋️]`,
+      `메이트: ${card.mate} (${card.ageGrade})`,
+      `날짜: ${card.date}`,
+      `가능 시간: ${card.time}`,
+      `헬스장: ${card.gym}`,
+      `메모: ${card.memo}`,
+    ].join('\n');
   };
 
   // Copy share text
   const handleCopyShare = (sched: WorkoutSchedule) => {
-    const text = getShareText(sched);
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(getShareTextFallback(sched));
     setCopiedId(sched.id);
     setTimeout(() => setCopiedId(null), 2500);
   };
 
   // Share directly into group chat
   const handleSendToChat = (sched: WorkoutSchedule) => {
-    const text = getShareText(sched);
     if (onShareToChat) {
-      onShareToChat(text);
+      onShareToChat(getSharePayload(sched));
       setSentToChatId(sched.id);
       setTimeout(() => setSentToChatId(null), 2500);
     }
@@ -350,7 +360,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       </span>
                       <span className="text-xs font-black text-slate-800 flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-pink-500" />
-                        {sched.timeSlots.join(', ')}
+                        {sched.timeSlots.map(stripTimeParens).join(', ')}
                       </span>
                     </div>
 
