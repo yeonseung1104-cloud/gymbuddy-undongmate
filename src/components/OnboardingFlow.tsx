@@ -302,19 +302,19 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#FFF8F8] overflow-y-auto">
       {/* Onboarding Header Banner */}
-      <div className="bg-white border-b border-[#FFD2D7] p-4 sticky top-0 z-20 shadow-2xs">
+      <div className="bg-white border-b border-[#FFD2D7] p-4 pt-11 sticky top-0 z-20 shadow-2xs">
         <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-2xl bg-[#FF6C7C] text-white flex items-center justify-center font-black shadow-2xs">
+          <div className="flex items-center gap-2 min-w-0 max-w-[42%]">
+            <div className="w-8 h-8 shrink-0 rounded-2xl bg-[#FF6C7C] text-white flex items-center justify-center font-black shadow-2xs">
               <Dumbbell className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-xs font-black text-slate-800">GymBuddy 온보딩</h2>
-              <p className="text-[10px] text-[#E84858] font-bold">학생 전용 헬스장 파트너 매칭</p>
+            <div className="min-w-0">
+              <h2 className="text-xs font-black text-slate-800 truncate">GymGu 짐구</h2>
+              <p className="text-[10px] text-[#E84858] font-bold truncate">학생 전용 헬스장 파트너 매칭</p>
             </div>
           </div>
 
-          <span className="text-[11px] font-black bg-[#FFEFEF] text-[#E84858] px-2.5 py-1 rounded-full border border-[#FFD2D7]">
+          <span className="shrink-0 text-[11px] font-black bg-[#FFEFEF] text-[#E84858] px-2.5 py-1 rounded-full border border-[#FFD2D7]">
             Step {step} / 3
           </span>
         </div>

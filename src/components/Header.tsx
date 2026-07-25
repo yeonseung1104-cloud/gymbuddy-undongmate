@@ -14,9 +14,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenTab
 }) => {
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 py-2.5 border-b border-[#FFD2D7] flex items-center justify-between">
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-11 pb-2.5 border-b border-[#FFD2D7] flex items-center justify-between">
       <div
-        className="flex items-center gap-2 cursor-pointer"
+        className="flex items-center gap-2 cursor-pointer min-w-0 max-w-[48%]"
         onClick={() => onOpenTab('map')}
       >
         <div className="w-8 h-8 rounded-2xl bg-[#FF6C7C] flex items-center justify-center text-white shadow-2xs">
