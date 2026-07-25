@@ -1,0 +1,6 @@
+{
+  "name": "GymBuddy - 운동메이트",
+  "description": "학생들을 위한 부담없는 운동 파트너 찾기 및 헬스장 커뮤니티 매칭 서비스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

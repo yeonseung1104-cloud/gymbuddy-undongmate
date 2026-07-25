@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Leaflet 모바일: 타일이 부모 높이를 채우도록 */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  background: #e2e8f0;
+}
