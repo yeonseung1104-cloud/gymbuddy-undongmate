@@ -329,7 +329,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               <Dumbbell className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xs font-black text-slate-800 truncate">GymGu 짐구</h2>
+              <h2 className="text-xs font-black text-slate-800 truncate">GYM구</h2>
               <p className="text-[10px] text-[#E84858] font-bold truncate">학생 전용 헬스장 파트너 매칭</p>
             </div>
           </div>
