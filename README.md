@@ -36,12 +36,14 @@ npm run public
 
 ## 24시간 상시 공개 (Render 무료 · 고정 URL)
 
-PC를 꺼도 사이트가 유지되게 하려면:
+> **실제 공개 주소:** https://gymbuddy-undongmate.onrender.com  
+> (PC를 꺼도 유지됩니다. 처음 접속 시 30~60초 걸릴 수 있어요)
 
-1. 이 프로젝트를 GitHub에 올린다
-2. [Render](https://render.com) 가입 → **New → Blueprint** → GitHub 저장소 연결
-3. `render.yaml`이 자동으로 웹 서비스를 생성한다
-4. 배포가 끝나면 `https://….onrender.com` 주소가 고정 공개 URL이 된다
+GitHub: https://github.com/yeonseung1104-cloud/gymbuddy-undongmate
+
+대시보드: https://dashboard.render.com/web/srv-d9i1e9jrjlhs73deguo0
+
+코드 수정 후 `git push` 하면 Render가 자동으로 다시 배포합니다.
 
 Docker로도 배포 가능합니다 (`Dockerfile` 포함).
 
