@@ -13,7 +13,8 @@ export type ScheduleCardPayload = {
 };
 
 /** 괄호 안 시각(18:00) 등 표시용 괄호 제거 */
-export function stripTimeParens(s: string): string {
+export function stripTimeParens(s: string | null | undefined): string {
+  if (!s) return '';
   return s.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 }
 

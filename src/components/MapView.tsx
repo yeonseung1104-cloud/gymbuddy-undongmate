@@ -92,9 +92,7 @@ export const MapView: React.FC<MapViewProps> = ({
       );
   }, [gyms, filterCenter.lat, filterCenter.lng]);
 
-  const userRegisteredGym =
-    visibleGyms.find((g) => g.id === user.selectedGymId) || visibleGyms[0] || null;
-  const [selectedGym, setSelectedGym] = useState<Gym | null>(userRegisteredGym);
+  const [selectedGym, setSelectedGym] = useState<Gym | null>(null);
   const [sheetDragY, setSheetDragY] = useState(0);
   const [sheetDragging, setSheetDragging] = useState(false);
   const sheetDragStartY = useRef(0);
@@ -127,16 +125,6 @@ export const MapView: React.FC<MapViewProps> = ({
       return;
     }
     setSheetDragY(0);
-  };
-
-  const handleFlyToMe = () => {
-    const map = mapInstanceRef.current;
-    if (!map) return;
-    if (usingGps && gps.coords) {
-      flyToAnchor(map, radiusCircleRef.current, gps.coords, 13);
-      return;
-    }
-    gps.refresh();
   };
 
   // Init map once
@@ -363,15 +351,20 @@ export const MapView: React.FC<MapViewProps> = ({
   }, [visibleGyms, selectedGym, user.selectedGymId, user.name, usingGps, mePin.lat, mePin.lng, mapReady]);
 
   useEffect(() => {
-    if (!selectedGym) {
-      if (visibleGyms[0]) setSelectedGym(visibleGyms[0]);
-      return;
-    }
+    // 핀을 누르기 전에는 시트를 자동으로 열지 않음 → 온보딩 후 지도가 바로 보이게
+    if (!selectedGym) return;
     const updated = visibleGyms.find((g) => g.id === selectedGym.id);
     if (updated) setSelectedGym(updated);
-    else if (visibleGyms[0]) setSelectedGym(visibleGyms[0]);
     else setSelectedGym(null);
   }, [visibleGyms]);
+
+  // 등록 헬스장이 목록에 생기면 한 번만 포커스(시트는 열지 않음)
+  useEffect(() => {
+    if (selectedGym || !user.selectedGymId || !mapReady) return;
+    const mine = visibleGyms.find((g) => g.id === user.selectedGymId);
+    if (!mine || !mapInstanceRef.current) return;
+    mapInstanceRef.current.panTo([mine.lat, mine.lng], { animate: true });
+  }, [visibleGyms, user.selectedGymId, selectedGym, mapReady]);
 
   return (
     <div className="flex-1 flex flex-col min-h-0 h-full bg-[#FFF9FA] relative overflow-hidden">

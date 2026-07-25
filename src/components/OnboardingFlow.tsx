@@ -51,6 +51,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const [scanProgress, setScanProgress] = useState(0);
   const [isVerified, setIsVerified] = useState(false);
   const [receiptFileName, setReceiptFileName] = useState<string | null>(null);
+  const [step1Error, setStep1Error] = useState<string | null>(null);
 
   const regionCenter = REGION_COORDINATES[region] || { lat: 36.3721, lng: 127.3604 };
 
@@ -242,8 +243,27 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const handleStep1Next = (e: React.FormEvent) => {
     e.preventDefault();
     const ageNum = Number(age);
-    if (!name.trim() || !age || !grade || !gender || !region) return;
-    if (ageNum < 13 || ageNum > 18) return;
+    if (!name.trim()) {
+      setStep1Error('이름을 입력해 주세요.');
+      return;
+    }
+    if (!age || ageNum < 13 || ageNum > 18) {
+      setStep1Error('나이는 만 13~18세만 가능합니다.');
+      return;
+    }
+    if (!grade) {
+      setStep1Error('학년을 선택해 주세요.');
+      return;
+    }
+    if (!gender) {
+      setStep1Error('성별을 선택해 주세요.');
+      return;
+    }
+    if (!region) {
+      setStep1Error('활동 지역을 선택해 주세요.');
+      return;
+    }
+    setStep1Error(null);
     setStep(2);
   };
 
@@ -348,6 +368,11 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           </div>
 
           <form onSubmit={handleStep1Next} className="space-y-4">
+            {step1Error && (
+              <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold p-3 rounded-2xl">
+                {step1Error}
+              </div>
+            )}
             {/* Nickname / Name */}
             <div className="bg-white p-4 rounded-3xl border border-[#FFD2D7] shadow-2xs space-y-3">
               <div>

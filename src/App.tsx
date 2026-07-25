@@ -23,9 +23,34 @@ import { ProfileView } from './components/ProfileView';
 import { Sparkles, Wifi, WifiOff, Share2 } from 'lucide-react';
 import { useUserGps } from './lib/useUserGps';
 
+const VALID_GRADES = new Set(['중1', '중2', '중3', '고1', '고2', '고3']);
+
+/** 개인정보·헬스장 인증까지 끝난 프로필만 메인(지도) 진입 */
+function isReadyForMainApp(profile: UserProfile): boolean {
+  return Boolean(
+    profile.name?.trim() &&
+      profile.age >= 13 &&
+      profile.age <= 18 &&
+      VALID_GRADES.has(profile.grade) &&
+      profile.region &&
+      profile.selectedGymId &&
+      profile.isVerified
+  );
+}
+
 export default function App() {
-  const [isOnboardingComplete, setIsOnboardingComplete] = useState<boolean>(() => loadOnboardingDone());
-  const [userProfile, setUserProfile] = useState<UserProfile>(() => loadLocalProfile(INITIAL_USER_PROFILE));
+  const [userProfile, setUserProfile] = useState<UserProfile>(() =>
+    loadLocalProfile(INITIAL_USER_PROFILE)
+  );
+  const [isOnboardingComplete, setIsOnboardingComplete] = useState<boolean>(() => {
+    const done = loadOnboardingDone();
+    const profile = loadLocalProfile(INITIAL_USER_PROFILE);
+    const ready = done && isReadyForMainApp(profile);
+    if (done && !ready) {
+      saveOnboardingDone(false);
+    }
+    return ready;
+  });
   const [gyms, setGyms] = useState<Gym[]>(INITIAL_GYMS);
   const [messagesMap, setMessagesMap] = useState<Record<string, ChatMessage[]>>({});
   const [activeTab, setActiveTab] = useState<'map' | 'calendar' | 'chat' | 'profile'>('map');
